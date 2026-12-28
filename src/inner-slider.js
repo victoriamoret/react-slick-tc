@@ -465,6 +465,8 @@ export class InnerSlider extends React.Component {
     window.ontouchmove = null;
   };
   swipeStart = e => {
+    // A drag that ended outside the slider must not block the next click
+    this.clickable = true;
     if (this.props.verticalSwiping) {
       this.disableBodyScroll();
     }
@@ -728,7 +730,7 @@ export class InnerSlider extends React.Component {
     let listProps = {
       className: "slick-list",
       style: listStyle,
-      onClick: this.clickHandler,
+      onClickCapture: this.clickHandler,
       onMouseDown: touchMove ? this.swipeStart : null,
       onMouseMove: this.state.dragging && touchMove ? this.swipeMove : null,
       onMouseUp: touchMove ? this.swipeEnd : null,
