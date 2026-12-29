@@ -8,6 +8,16 @@ import {
   getPreClones
 } from "./utils/innerSliderUtils";
 
+// React 19 renders inert from a boolean, older versions only from a string
+const INERT_VALUE = parseInt(React.version, 10) >= 19 ? true : "";
+
+// Hidden slides leave the tab order and the accessibility tree. With variableWidth,
+// more slides than slidesToShow can be visible, so they stay interactive.
+const getInert = (spec, slideClasses) =>
+  !slideClasses["slick-active"] && !spec.variableWidth
+    ? INERT_VALUE
+    : undefined;
+
 // given specifications/props for a slide, fetch all the classes that need to be applied to the slide
 const getSlideClasses = spec => {
   let slickActive, slickCenter, slickCloned;
@@ -124,6 +134,7 @@ const renderSlides = spec => {
         className: classnames(slideClasses, slideClass),
         tabIndex: "-1",
         "aria-hidden": !slideClasses["slick-active"],
+        inert: getInert(spec, slideClasses),
         style: { outline: "none", ...(child.props.style || {}), ...childStyle },
         onClick: e => {
           child.props && child.props.onClick && child.props.onClick(e);
@@ -153,6 +164,7 @@ const renderSlides = spec => {
             tabIndex: "-1",
             className: classnames(slideClasses, slideClass),
             "aria-hidden": !slideClasses["slick-active"],
+            inert: getInert(spec, slideClasses),
             style: { ...(child.props.style || {}), ...childStyle },
             onClick: e => {
               child.props && child.props.onClick && child.props.onClick(e);
@@ -177,6 +189,7 @@ const renderSlides = spec => {
             tabIndex: "-1",
             className: classnames(slideClasses, slideClass),
             "aria-hidden": !slideClasses["slick-active"],
+            inert: getInert(spec, slideClasses),
             style: { ...(child.props.style || {}), ...childStyle },
             onClick: e => {
               child.props && child.props.onClick && child.props.onClick(e);

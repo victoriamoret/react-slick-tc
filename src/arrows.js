@@ -4,6 +4,26 @@ import React from "react";
 import classnames from "classnames";
 import { canGoNext } from "./utils/innerSliderUtils";
 
+// Custom arrows are often divs: give them what a <button> has for keyboard and screen reader users
+const getCustomArrowProps = (arrow, handler, label) => ({
+  role: "button",
+  tabIndex: handler ? 0 : -1,
+  "aria-label": arrow.props["aria-label"] || label,
+  onKeyDown: e => {
+    arrow.props.onKeyDown && arrow.props.onKeyDown(e);
+    if (
+      e.defaultPrevented ||
+      !handler ||
+      e.currentTarget.tagName === "BUTTON"
+    ) {
+      return;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      handler(e);
+    }
+  }
+});
+
 export class PrevArrow extends React.PureComponent {
   clickHandler(options, e) {
     if (e) {
@@ -40,7 +60,8 @@ export class PrevArrow extends React.PureComponent {
     if (this.props.prevArrow) {
       prevArrow = React.cloneElement(this.props.prevArrow, {
         ...prevArrowProps,
-        ...customProps
+        ...customProps,
+        ...getCustomArrowProps(this.props.prevArrow, prevHandler, "Previous")
       });
     } else {
       prevArrow = (
@@ -87,7 +108,8 @@ export class NextArrow extends React.PureComponent {
     if (this.props.nextArrow) {
       nextArrow = React.cloneElement(this.props.nextArrow, {
         ...nextArrowProps,
-        ...customProps
+        ...customProps,
+        ...getCustomArrowProps(this.props.nextArrow, nextHandler, "Next")
       });
     } else {
       nextArrow = (

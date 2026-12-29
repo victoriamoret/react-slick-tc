@@ -27,6 +27,9 @@ import { Dots } from "./dots";
 import { PrevArrow, NextArrow } from "./arrows";
 import ResizeObserver from "resize-observer-polyfill";
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export class InnerSlider extends React.Component {
   constructor(props) {
     super(props);
@@ -405,7 +408,10 @@ export class InnerSlider extends React.Component {
       afterChange && afterChange(currentSlide);
       delete this.animationEndCallback;
     }
+    // read before the update: the old slide turns inert and the browser drops its focus
+    const focusedElement = document.activeElement;
     this.setState(state, () => {
+      this.focusCurrentSlide(focusedElement);
       // asNavForIndex check is to avoid recursive calls of slideHandler in waitForAnimate=false mode
       if (asNavFor && this.asNavForIndex !== index) {
         this.asNavForIndex = index;
@@ -423,6 +429,28 @@ export class InnerSlider extends React.Component {
         });
       }, speed);
     });
+  };
+  // Moves focus to the new current slide when it was on an arrow or in a slide that is now hidden,
+  // so keyboard users land on the new content
+  focusCurrentSlide = focusedElement => {
+    if (!this.list || !focusedElement || !focusedElement.closest) return;
+    const slide = focusedElement.closest(".slick-slide");
+    const arrow = focusedElement.closest(".slick-arrow");
+    const isInHiddenSlide =
+      this.list.contains(focusedElement) &&
+      slide &&
+      !slide.classList.contains("slick-active");
+    const isOnArrow = arrow && this.list.parentNode.contains(arrow);
+    if (!isInHiddenSlide && !isOnArrow) return;
+    const currentSlide = this.list.querySelector(".slick-current");
+    if (!currentSlide) return;
+    const focusable = currentSlide.querySelector(FOCUSABLE_SELECTOR);
+    if (focusable) {
+      focusable.focus({ preventScroll: true });
+      return;
+    }
+    if (isOnArrow && !arrow.classList.contains("slick-disabled")) return;
+    currentSlide.focus({ preventScroll: true });
   };
   changeSlide = (options, dontAnimate = false) => {
     const spec = { ...this.props, ...this.state };
